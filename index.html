@@ -801,6 +801,7 @@ html:not([data-theme="dark"]) .drawer-overlay{background:rgba(15,23,42,.35)}
       <div><label for="uUser">Usuario (para ingresar)</label><input id="uUser" placeholder="Se sugiere solo"></div>
       <div><label for="uDni">DNI (será la contraseña)</label><input id="uDni" inputmode="numeric" maxlength="12" placeholder="8 dígitos"></div>
       <div><label for="uCat">Categoría</label><select id="uCat"><option>Operario</option><option>Asistente</option><option>Administrativo</option></select></div>
+      <div><label for="uTurno">Turno</label><select id="uTurno"><option>Día</option><option>Noche</option></select></div>
       <div><button type="button" class="btn" id="btnCrearUser" style="width:100%">+ Crear usuario</button></div>
      </div>
      <p id="uMsg"></p>
@@ -846,7 +847,12 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const MAX_MB = 3; // tamaño máximo por archivo adjunto
-let miRol = '', miNombre = '', miLlave = false, esAdminReal = false;
+let miRol = '', miNombre = '', miLlave = false, esAdminReal = false, miTurno = '';
+// Turno de quien registra: el asignado a su usuario; si no tiene (ej. admin), el que corresponde a la hora actual
+const turnoActual = () => { const h = new Date().getHours(); return (h >= 8 && h < 20) ? 'Día' : 'Noche'; };
+const turnoDeAutor = () => miTurno || turnoActual();
+const iconoTurno = t => t === 'Noche' ? '🌙' : '☀️';
+const tagTurno = t => t ? ` · <strong>${iconoTurno(t)} Turno ${esc(t)}</strong>` : '';
 // Admin y Administrativo: editan, borran, cambian prioridad y ponen observaciones.
 // Operario y Asistente: ven los relevos, agregan nuevos y avanzan su estado.
 // Llave admin: el admin puede darle a un Asistente el mismo nivel que Administrativo.
@@ -880,7 +886,7 @@ $('btnRealizadas').addEventListener('click', async () => {
     const base = Date.now(), cambios = {};
     lineas.forEach((t, i) => {
       cambios['relevos/r' + base + '_' + String(i).padStart(3, '0')] = {
-        tipo: 'checklist', texto: t, ref: '', prior: 'MEDIA', estado: 'Checklist', autor: miNombre,
+        tipo: 'checklist', texto: t, ref: '', prior: 'MEDIA', estado: 'Checklist', autor: miNombre, turnoAutor: turnoDeAutor(),
         creado: serverTimestamp()
       };
     });
@@ -979,7 +985,7 @@ window.agregar = async () => {
       const id = 'r' + base + '_' + String(i).padStart(3, '0');
       const cambios = {};
       cambios['relevos/' + id] = {
-        texto: lineas[i], ref, prior: p, estado: 'Pendiente', autor: miNombre,
+        texto: lineas[i], ref, prior: p, estado: 'Pendiente', autor: miNombre, turnoAutor: turnoDeAutor(),
         archivo: i === 0 ? archivo : null,
         creado: serverTimestamp()
       };
@@ -1089,7 +1095,7 @@ function render() {
     const clase = (d.prior || '').replace('Í', 'I');
     const fecha = d.creado ? new Date(d.creado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '';
     const metaHtml = (d.autor || fecha)
-      ? `<span class="ref" style="color:#64748b">👤 ${d.autor ? 'Agregado por <strong>' + esc(d.autor) + '</strong>' : 'Agregado'}${fecha ? ' · ' + esc(fecha) : ''}</span>`
+      ? `<span class="ref" style="color:#64748b">👤 ${d.autor ? 'Agregado por <strong>' + esc(d.autor) + '</strong>' : 'Agregado'}${tagTurno(d.turnoAutor)}${fecha ? ' · ' + esc(fecha) : ''}</span>`
       : '';
     const o = d.observacion;
     const obsHtml = (o && o.texto)
@@ -1111,7 +1117,7 @@ function renderChecklist() {
   v.forEach(d => {
     const et = etiquetaTurno(d.creado || Date.now());
     if (et !== ultimo) { html += `<div class="hck">${esc(et)}</div>`; ultimo = et; }
-    html += `<div class="item ck"><span class="ckmark">✅</span><div class="txt"><b>${esc(d.texto)}</b><span class="ref" style="color:#64748b">👤 ${d.autor ? '<strong>' + esc(d.autor) + '</strong>' : 'Registrado'}${d.creado ? ' · ' + esc(fmt(d.creado)) : ''}</span></div>${gest ? `<div class="actions"><button title="Eliminar" onclick="borrarCk('${d.id}')">🗑️</button></div>` : ''}</div>`;
+    html += `<div class="item ck"><span class="ckmark">✅</span><div class="txt"><b>${esc(d.texto)}</b><span class="ref" style="color:#64748b">👤 ${d.autor ? '<strong>' + esc(d.autor) + '</strong>' : 'Registrado'}${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmt(d.creado)) : ''}</span></div>${gest ? `<div class="actions"><button title="Eliminar" onclick="borrarCk('${d.id}')">🗑️</button></div>` : ''}</div>`;
   });
   $('listaChecklist').innerHTML = html;
 }
@@ -1175,7 +1181,7 @@ function renderDetalle() {
   const lista = v.filter(f[2]).sort((a, b) => ((a.estado === 'Completada') - (b.estado === 'Completada')) || ((orden[a.prior] ?? 9) - (orden[b.prior] ?? 9)));
   $('listaDetalle').innerHTML = lista.length ? lista.map(d => {
     const clase = (d.prior || '').replace('Í', 'I');
-    const meta = (d.autor || d.creado) ? `<span class="ref" style="color:#64748b">👤 Agregado por <strong>${esc(d.autor || '—')}</strong>${d.creado ? ' · ' + esc(fmtF(d.creado)) : ''}</span>` : '';
+    const meta = (d.autor || d.creado) ? `<span class="ref" style="color:#64748b">👤 Agregado por <strong>${esc(d.autor || '—')}</strong>${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmtF(d.creado)) : ''}</span>` : '';
     return `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''}"><span class="badge ${clase}">⚠ ${esc(d.prior)}</span><div class="txt"><b>${esc(d.texto)}</b>${meta}${infoToma(d)}</div><span class="estado">${esc(d.estado)}</span><div class="actions">${d.estado === 'Pendiente' ? `<button onclick="avanzar('${d.id}')">🙋 Tomar relevo</button>` : ''}</div></div>`;
   }).join('') : '<p style="color:#94a3b8;padding:20px;margin:0;text-align:center">No hay relevos en esta categoría.</p>';
 }
@@ -1270,7 +1276,7 @@ window.avisarTrino = async () => {
   if (Date.now() - ultimoAvisoTrino < 60000) { decir('Ya enviaste la alerta hace menos de 1 minuto.', false); return; }
   if (!confirm('¿Enviar alerta: "Turno cerrado, relevo en envío"?')) return;
   const ahora = new Date(), h = ahora.getHours();
-  const turno = (h >= 8 && h < 20) ? 'Día' : 'Noche';
+  const turno = miTurno || ((h >= 8 && h < 20) ? 'Día' : 'Noche');
   const quien = (typeof miNombre !== 'undefined' && miNombre) ? miNombre : 'Usuario';
   const texto = '🚚 TURNO CERRADO\n📤 El relevo se está enviando.\n🕐 Turno: ' + turno + '\n👤 Enviado por: ' + quien + '\n📅 ' + ahora.toLocaleString('es-PE');
   b.disabled = true; decir('Enviando…', true);
@@ -1369,7 +1375,7 @@ $('uUser').addEventListener('input', () => { $('uUser').dataset.manual = '1'; })
 
 $('btnCrearUser').addEventListener('click', async () => {
   const nombres = $('uNom').value.trim(), apellidos = $('uApe').value.trim();
-  const usuario = limpiar($('uUser').value), dni = $('uDni').value.trim(), categoria = $('uCat').value;
+  const usuario = limpiar($('uUser').value), dni = $('uDni').value.trim(), categoria = $('uCat').value, turno = $('uTurno').value;
   const m = $('uMsg'); m.style.color = '#dc2626';
   if (!nombres || !apellidos || !usuario || !dni) { m.textContent = 'Completa todos los campos'; return; }
   if (!/^[0-9A-Za-z]{8,12}$/.test(dni)) { m.textContent = 'El DNI debe tener entre 8 y 12 caracteres, sin espacios'; return; }
@@ -1377,7 +1383,7 @@ $('btnCrearUser').addEventListener('click', async () => {
   try {
     const cred = await createUserWithEmailAndPassword(secAuth, usuario + DOMINIO, dni);
     try {
-      await update(dbRef(db), { ['usuarios/' + cred.user.uid]: { nombres, apellidos, usuario, dni, categoria, activo: true, creado: serverTimestamp(), creadoPor: miNombre } });
+      await update(dbRef(db), { ['usuarios/' + cred.user.uid]: { nombres, apellidos, usuario, dni, categoria, turno, activo: true, creado: serverTimestamp(), creadoPor: miNombre } });
     } catch (e2) {
       // si no se pudo guardar el perfil, no dejar la cuenta de acceso huérfana
       try { await deleteUser(cred.user); } catch (_) {}
@@ -1408,7 +1414,7 @@ function escucharUsuarios() {
   }, err => { $('listaUsuarios').innerHTML = '<p style="color:#dc2626">Error: ' + esc(err.code || err.message) + '</p>'; });
 }
 function renderUsuarios() {
-  $('listaUsuarios').innerHTML = usuarios.length ? usuarios.map(u => `<div class="item"><div class="txt"><b>${esc(u.apellidos)}, ${esc(u.nombres)}</b><span class="ref">Usuario: ${esc(u.usuario)} · DNI: ${esc(u.dni)}</span></div><span class="estado">${esc(u.categoria)}</span>${u.categoria === 'Asistente' && u.llaveAdmin ? '<span class="estado">🔑 Llave admin</span>' : ''}<span class="badge ${u.activo ? 'BAJA' : 'CRITICA'}">${u.activo ? 'Activo' : 'Sin acceso'}</span><div class="actions"><button onclick="toggleAcceso('${u.uid}')">${u.activo ? '🚫 Quitar acceso' : '✅ Dar acceso'}</button><button onclick="cambiarCat('${u.uid}')">🔁 Categoría</button>${esAdminReal && u.categoria === 'Asistente' ? `<button onclick="toggleLlave('${u.uid}')">🔑 ${u.llaveAdmin ? 'Quitar' : 'Dar'} llave admin</button>` : ''}<button onclick="eliminarUsuario('${u.uid}')" style="color:#f87171;border-color:#7f1d1d">🗑️ Eliminar</button></div></div>`).join('')
+  $('listaUsuarios').innerHTML = usuarios.length ? usuarios.map(u => `<div class="item"><div class="txt"><b>${esc(u.apellidos)}, ${esc(u.nombres)}</b><span class="ref">Usuario: ${esc(u.usuario)} · DNI: ${esc(u.dni)}</span></div><span class="estado">${esc(u.categoria)}</span><span class="estado">${u.turno ? iconoTurno(u.turno) + ' ' + esc(u.turno) : '⏳ Sin turno'}</span>${u.categoria === 'Asistente' && u.llaveAdmin ? '<span class="estado">🔑 Llave admin</span>' : ''}<span class="badge ${u.activo ? 'BAJA' : 'CRITICA'}">${u.activo ? 'Activo' : 'Sin acceso'}</span><div class="actions"><button onclick="toggleAcceso('${u.uid}')">${u.activo ? '🚫 Quitar acceso' : '✅ Dar acceso'}</button><button onclick="cambiarCat('${u.uid}')">🔁 Categoría</button><button onclick="cambiarTurno('${u.uid}')">🔁 Turno</button>${esAdminReal && u.categoria === 'Asistente' ? `<button onclick="toggleLlave('${u.uid}')">🔑 ${u.llaveAdmin ? 'Quitar' : 'Dar'} llave admin</button>` : ''}<button onclick="eliminarUsuario('${u.uid}')" style="color:#f87171;border-color:#7f1d1d">🗑️ Eliminar</button></div></div>`).join('')
     : '<p style="color:#94a3b8">Aún no hay usuarios creados.</p>';
 }
 window.toggleAcceso = async uid => {
@@ -1434,6 +1440,12 @@ window.toggleLlave = async uid => {
   if (!confirm((dar ? '¿Dar llave admin a ' : '¿Quitar la llave admin a ') + u.nombres + ' ' + u.apellidos + '?\n\n' + (dar ? 'Podrá editar/eliminar relevos y gestionar usuarios, igual que un Administrativo.' : 'Volverá a tener los permisos normales de Asistente.') + '\nSe aplica la próxima vez que ingrese.')) return;
   try { await update(dbRef(db, 'usuarios/' + uid), { llaveAdmin: dar }); } catch (e) { alert('Error: ' + (e.code || e.message)); }
 };
+window.cambiarTurno = async uid => {
+  const u = usuarios.find(x => x.uid === uid); if (!u) return;
+  const nuevo = u.turno === 'Día' ? 'Noche' : 'Día';
+  if (!confirm('¿Cambiar a ' + u.nombres + ' ' + u.apellidos + ' al turno "' + nuevo + '"?\n\nSe aplica a los relevos que registre desde ahora, la próxima vez que ingrese.')) return;
+  try { await update(dbRef(db, 'usuarios/' + uid), { turno: nuevo }); } catch (e) { alert('Error: ' + (e.code || e.message)); }
+};
 window.cambiarCat = async uid => {
   const u = usuarios.find(x => x.uid === uid); if (!u) return;
   const nueva = CATEGORIAS[(CATEGORIAS.indexOf(u.categoria) + 1) % CATEGORIAS.length];
@@ -1451,15 +1463,15 @@ function renderConectados() {
   const on = Object.entries(presData || {}).map(([uid, ses]) => {
     const arr = Object.values(ses || {}); if (!arr.length) return null;
     const desde = Math.min(...arr.map(x => x.desde || Date.now()));
-    return { uid, nombre: arr[0].nombre || 'Usuario', rol: arr[0].rol || '', desde, n: arr.length };
+    return { uid, nombre: arr[0].nombre || 'Usuario', rol: arr[0].rol || '', turno: arr[0].turno || '', desde, n: arr.length };
   }).filter(Boolean).sort((a, b) => (b.uid === miUid) - (a.uid === miUid) || a.nombre.localeCompare(b.nombre));
   cnt.textContent = on.length; cnt.classList.toggle('on', on.length > 0);
   if ($('panelConectados').classList.contains('hidden')) return;
   $('cSub').textContent = on.length ? on.length + (on.length > 1 ? ' personas conectadas ahora' : ' persona conectada ahora') : 'Nadie conectado en este momento';
-  let html = on.map(u => `<div class="cu"><span class="cu-dot"></span><div class="cu-t"><b>${esc(u.nombre)}${u.uid === miUid ? ' <em>(tú)</em>' : ''}</b><small>${esc(rolTxt(u.rol))} · desde las ${esc(hora(u.desde))}${u.n > 1 ? ' · ' + u.n + ' dispositivos' : ''}</small></div></div>`).join('');
+  let html = on.map(u => `<div class="cu"><span class="cu-dot"></span><div class="cu-t"><b>${esc(u.nombre)}${u.uid === miUid ? ' <em>(tú)</em>' : ''}</b><small>${esc(rolTxt(u.rol))}${u.turno ? ' · ' + iconoTurno(u.turno) + ' ' + esc(u.turno) : ''} · desde las ${esc(hora(u.desde))}${u.n > 1 ? ' · ' + u.n + ' dispositivos' : ''}</small></div></div>`).join('');
   // Admin / Administrativo: también ven quién NO está conectado
   const off = (usuarios || []).filter(u => u.activo && !(presData && presData[u.uid]));
-  if (off.length) html += `<div class="cu-h">Sin conexión (${off.length})</div>` + off.map(u => `<div class="cu off"><span class="cu-dot"></span><div class="cu-t"><b>${esc(u.nombres)} ${esc(u.apellidos)}</b><small>${esc(u.categoria)}</small></div></div>`).join('');
+  if (off.length) html += `<div class="cu-h">Sin conexión (${off.length})</div>` + off.map(u => `<div class="cu off"><span class="cu-dot"></span><div class="cu-t"><b>${esc(u.nombres)} ${esc(u.apellidos)}</b><small>${esc(u.categoria)}${u.turno ? ' · ' + iconoTurno(u.turno) + ' ' + esc(u.turno) : ''}</small></div></div>`).join('');
   lista.innerHTML = html;
 }
 function abrirConectados() { $('panelConectados').classList.remove('hidden'); renderConectados(); }
@@ -1524,7 +1536,7 @@ function escucharHistorial() {
 }
 function renderHistorial() {
   const q = $('hBuscar').value.trim().toLowerCase();
-  const v = q ? historial.filter(h => [h.texto, h.autor, h.turno, h.completadoPor].join(' ').toLowerCase().includes(q)) : historial;
+  const v = q ? historial.filter(h => [h.texto, h.autor, h.turno, h.turnoAutor, h.completadoPor].join(' ').toLowerCase().includes(q)) : historial;
   const fmt = ms => ms ? new Date(ms).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '';
   let ultimo = null, html = '';
   v.forEach(h => {
@@ -1535,8 +1547,8 @@ function renderHistorial() {
     const chk = puedeGestionar() ? `<input type="checkbox" class="hsel" ${hSel.has(h.id) ? 'checked' : ''} onchange="hToggle('${h.id}',this.checked)" aria-label="Seleccionar">` : '';
     const esCk = h.tipo === 'checklist';
     const meta = esCk
-      ? '📋 Checklist de salida' + (h.autor ? ' · por <strong>' + esc(h.autor) + '</strong>' : '') + (h.creado ? ' · ' + esc(fmt(h.creado)) : '')
-      : '✅ Completada' + (h.completadoPor ? ' por <strong>' + esc(h.completadoPor) + '</strong>' : '') + (h.completado ? ' · ' + esc(fmt(h.completado)) : '') + (h.autor ? ' · agregada por ' + esc(h.autor) : '');
+      ? '📋 Checklist de salida' + (h.autor ? ' · por <strong>' + esc(h.autor) + '</strong>' : '') + tagTurno(h.turnoAutor) + (h.creado ? ' · ' + esc(fmt(h.creado)) : '')
+      : '✅ Completada' + (h.completadoPor ? ' por <strong>' + esc(h.completadoPor) + '</strong>' : '') + (h.completado ? ' · ' + esc(fmt(h.completado)) : '') + (h.autor ? ' · agregada por ' + esc(h.autor) + tagTurno(h.turnoAutor) : '');
     const top = prioTxt ? `<div class="htop"><span class="hprio" title="Prioridad que tuvo">${esc(prioTxt)}</span></div>` : '';
     html += `<div class="item hist">${chk}<div class="txt">${top}<b>${esc(h.texto)}</b>${arch}<span class="ref">${meta}</span>${obs}</div><div class="actions">${puedeGestionar() && !esCk ? `<button onclick="restaurar('${h.id}')">↩️ Restaurar</button>` : ''}${puedeGestionar() ? `<button class="btn-del" onclick="eliminarH('${h.id}')">🗑️ Eliminar</button>` : ''}</div></div>`;
   });
@@ -1547,7 +1559,7 @@ function renderHistorial() {
 const hSel = new Set();
 function hVisibles() {
   const q = $('hBuscar').value.trim().toLowerCase();
-  return q ? historial.filter(h => [h.texto, h.autor, h.turno, h.completadoPor].join(' ').toLowerCase().includes(q)) : historial;
+  return q ? historial.filter(h => [h.texto, h.autor, h.turno, h.turnoAutor, h.completadoPor].join(' ').toLowerCase().includes(q)) : historial;
 }
 function hActualizarBarra() {
   const g = puedeGestionar();
@@ -1587,6 +1599,7 @@ function hFilas() {
     'Prioridad': h.prior || '',
     'Actividad': h.texto || '',
     'Agregada por': h.autor || '',
+    'Turno de quien lo registró': h.turnoAutor || '',
     'Fecha creación': fmt(h.creado),
     'Completada por': h.tipo === 'checklist' ? '' : (h.completadoPor || ''),
     'Fecha completada': h.tipo === 'checklist' ? '' : fmt(h.completado),
@@ -1701,7 +1714,7 @@ function iniciarPresencia(user) {
     if (snap.val() !== true || !presRef) return;
     const r = presRef;
     onDisconnect(r).remove()
-      .then(() => set(r, { nombre: miNombre, rol: miRol, desde: serverTimestamp() }))
+      .then(() => set(r, { nombre: miNombre, rol: miRol, turno: miTurno, desde: serverTimestamp() }))
       .catch(e => console.error('Presencia: no se pudo registrar', e));
   });
   unsubPres = onValue(dbRef(db, 'presencia'), snap => {
@@ -1741,7 +1754,7 @@ onAuthStateChanged(auth, async user => {
   let etiqueta;
   if (esAdmin) {
     etiqueta = 'Admin · ' + user.email.replace(DOMINIO, '');
-    miRol = 'admin'; miNombre = 'Admin ' + user.email.replace(DOMINIO, '');
+    miRol = 'admin'; miNombre = 'Admin ' + user.email.replace(DOMINIO, ''); miTurno = '';
     miLlave = false; esAdminReal = true;
   } else {
     // Los demás necesitan un perfil activo creado por el admin
@@ -1752,10 +1765,10 @@ onAuthStateChanged(auth, async user => {
       await signOut(auth);
       return;
     }
-    miRol = perfil.categoria; miNombre = perfil.nombres + ' ' + perfil.apellidos;
+    miRol = perfil.categoria; miNombre = perfil.nombres + ' ' + perfil.apellidos; miTurno = perfil.turno || '';
     esAdminReal = false;
     miLlave = perfil.categoria === 'Asistente' && perfil.llaveAdmin === true;
-    etiqueta = perfil.nombres + ' ' + perfil.apellidos + ' · ' + perfil.categoria + (miLlave ? ' 🔑' : '');
+    etiqueta = perfil.nombres + ' ' + perfil.apellidos + ' · ' + perfil.categoria + (perfil.turno ? ' · ' + iconoTurno(perfil.turno) + ' ' + perfil.turno : '') + (miLlave ? ' 🔑' : '');
   }
   $('login').style.display = 'none';
   $('app').classList.remove('hidden');
