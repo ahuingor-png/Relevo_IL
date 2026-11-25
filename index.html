@@ -518,6 +518,20 @@ textarea{min-height:96px}
 #lista .filebox,#lista .obs{padding:7px 10px;font-size:12.5px;margin-top:6px}
 .item.ck{padding:9px 16px}
 #listaChecklist .item>.txt b{font-size:14px}
+#listaChecklist .item>.txt b:empty{display:none}
+.ckimgbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 8px}
+.btn-img{background:#f1f4f9;color:#334155;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.ckimgbar .tip{margin:0;flex:1 1 160px}
+.ckthumbs,.ckgal{display:flex;flex-wrap:wrap;gap:8px}
+.ckthumbs{margin-bottom:10px}.ckthumbs:empty{display:none}
+.ckgal{margin-top:6px}
+.ckthumb{position:relative;width:76px;height:76px}
+.ckthumb img,.ckgal .ckimg{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block;background:#f8fafc}
+.ckthumb button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0}
+#paneReal.dragimg{outline:2px dashed var(--blue);outline-offset:4px;border-radius:10px}
+#ckLightbox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#ckLightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+[data-theme="dark"] .btn-img{background:#1b2640;color:#cbd5e1;border-color:#2b3753}
 @media(min-width:1500px){#lista .item,.item.ck{padding:11px 18px}}
 @media(max-width:600px){#lista .item{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"badge estado" "actions actions" "txt txt"}#lista .item>.actions{justify-self:stretch}}
 .modal-lite{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,10,25,.6)}
@@ -763,6 +777,8 @@ html:not([data-theme="dark"]) .drawer-overlay{background:rgba(15,23,42,.35)}
       <div id="paneReal" class="hidden">
        <label for="textoReal">Checklist de salida</label>
        <textarea id="textoReal" placeholder="Escribe aquí lo que se realizó durante tu turno, antes de enviar el relevo. Todo lo que escribas se guardará como un solo ítem del checklist."></textarea>
+       <div class="ckimgbar"><button type="button" class="btn-img" id="btnCkImg">🖼️ Agregar imagen</button><input type="file" id="ckImgFile" accept="image/*" multiple hidden><span class="tip">También puedes pegarla (Ctrl+V) o arrastrarla aquí · máx. 3</span></div>
+       <div class="ckthumbs" id="ckThumbs"></div>
        <p class="tip">Es solo informativo: lo que ya se hizo durante el turno. No forma parte de los relevos pendientes, no se tacha y lo verá también el turno que recibe. Pasa al historial al terminar el turno siguiente.</p>
        <button type="button" class="btn" id="btnRealizadas" style="width:100%;height:44px">📋 Registrar checklist de salida</button>
        <p id="msgReal" style="color:#16a34a"></p>
@@ -879,8 +895,8 @@ function leerArchivo(f) {
 
 // ---- Actividades realizadas (se guardan ya completadas)
 $('btnRealizadas').addEventListener('click', async () => {
-  const lineas = [$('textoReal').value.replace(/\t+/g, ' · ').replace(/[ ]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()].filter(Boolean);
-  if (!lineas.length) return alert('Escribe los ítems del checklist de salida');
+  const lineas = [$('textoReal').value.replace(/\t+/g, ' · ').replace(/[ ]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()];
+  if (!lineas[0] && !ckPend.length) return alert('Escribe los ítems del checklist de salida o agrega una imagen');
   const btn = $('btnRealizadas'), msg = $('msgReal'); btn.disabled = true;
   try {
     const base = Date.now(), cambios = {};
@@ -889,9 +905,11 @@ $('btnRealizadas').addEventListener('click', async () => {
         tipo: 'checklist', texto: t, ref: '', prior: 'MEDIA', estado: 'Checklist', autor: miNombre, turnoAutor: turnoDeAutor(),
         creado: serverTimestamp()
       };
+      if (ckPend.length) cambios['relevos/r' + base + '_' + String(i).padStart(3, '0')].imagenes = ckPend.slice();
     });
     await update(dbRef(db), cambios);
     $('textoReal').value = '';
+    ckPend = []; ckPintar();
     msg.style.color = '#16a34a';
     msg.textContent = 'Ítem registrado en el checklist de salida';
     $('textoReal').focus();
@@ -903,6 +921,78 @@ $('btnRealizadas').addEventListener('click', async () => {
     btn.disabled = false;
     setTimeout(() => { msg.textContent = ''; }, 4000);
   }
+});
+
+// ---- Imágenes del checklist de salida (se comprimen y se guardan junto al ítem)
+const CK_MAX_IMG = 3;
+let ckPend = [];
+function ckPintar() {
+  $('ckThumbs').innerHTML = ckPend.map((s, i) => `<div class="ckthumb"><img class="ckimg" src="${esc(s)}" alt="Imagen ${i + 1}"><button type="button" data-ckdel="${i}" title="Quitar" aria-label="Quitar imagen">×</button></div>`).join('');
+}
+function ckComprimir(file) {
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const M = 900, k = Math.min(1, M / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.65));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); fail(new Error('No se pudo leer la imagen')); };
+    im.src = url;
+  });
+}
+async function ckAgregarImgs(files) {
+  const imgs = Array.from(files || []).filter(f => f.type && f.type.startsWith('image/'));
+  if (!imgs.length) return;
+  const msg = $('msgReal'); msg.style.color = '#dc2626';
+  const libres = CK_MAX_IMG - ckPend.length;
+  if (libres <= 0) { msg.textContent = 'Máximo ' + CK_MAX_IMG + ' imágenes por ítem'; setTimeout(() => { msg.textContent = ''; }, 4000); return; }
+  try {
+    for (const f of imgs.slice(0, libres)) ckPend.push(await ckComprimir(f));
+    ckPintar();
+    if (imgs.length > libres) { msg.textContent = 'Solo se agregaron ' + libres + ' (máximo ' + CK_MAX_IMG + ')'; setTimeout(() => { msg.textContent = ''; }, 4000); }
+  } catch (e) { msg.textContent = e.message; setTimeout(() => { msg.textContent = ''; }, 4000); }
+}
+$('btnCkImg').addEventListener('click', () => $('ckImgFile').click());
+$('ckImgFile').addEventListener('change', e => { ckAgregarImgs(e.target.files); e.target.value = ''; });
+$('ckThumbs').addEventListener('click', e => {
+  const b = e.target.closest('[data-ckdel]');
+  if (b) { ckPend.splice(+b.dataset.ckdel, 1); ckPintar(); }
+});
+document.addEventListener('paste', ev => {
+  const pane = $('paneReal');
+  if (pane.classList.contains('hidden') || pane.offsetParent === null) return;
+  const t = ev.target;
+  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !pane.contains(t)) return;
+  const cd = ev.clipboardData; if (!cd) return;
+  if ((cd.getData('text/plain') || '').trim()) return; // si hay texto, se pega el texto normal
+  const fs = Array.from(cd.files || []).filter(f => f.type.startsWith('image/'));
+  if (!fs.length) return;
+  ev.preventDefault(); ckAgregarImgs(fs);
+});
+(function () {
+  const pane = $('paneReal');
+  const hayArchivos = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  ['dragenter', 'dragover'].forEach(n => pane.addEventListener(n, e => { if (!hayArchivos(e)) return; e.preventDefault(); pane.classList.add('dragimg'); }));
+  pane.addEventListener('dragleave', e => { if (!pane.contains(e.relatedTarget)) pane.classList.remove('dragimg'); });
+  pane.addEventListener('drop', e => { if (!hayArchivos(e)) return; e.preventDefault(); pane.classList.remove('dragimg'); ckAgregarImgs(e.dataTransfer.files); });
+})();
+function ckGaleria(d) {
+  const a = d.imagenes ? Object.values(d.imagenes).filter(s => typeof s === 'string' && s.startsWith('data:image/')) : [];
+  return a.length ? `<div class="ckgal">${a.map((s, i) => `<img class="ckimg" src="${esc(s)}" alt="Imagen ${i + 1} del checklist" loading="lazy">`).join('')}</div>` : '';
+}
+// Ampliar imagen al tocarla
+document.addEventListener('click', e => {
+  const im = e.target.closest && e.target.closest('img.ckimg');
+  if (!im) return;
+  const lb = document.createElement('div'); lb.id = 'ckLightbox';
+  const big = document.createElement('img'); big.src = im.src; big.alt = im.alt;
+  lb.appendChild(big);
+  const cerrar = () => { lb.remove(); document.removeEventListener('keydown', esc2); };
+  const esc2 = k => { if (k.key === 'Escape') cerrar(); };
+  lb.addEventListener('click', cerrar); document.addEventListener('keydown', esc2);
+  document.body.appendChild(lb);
 });
 
 // ---- Opciones predeterminadas (se añaden al detalle del relevo)
@@ -1117,7 +1207,7 @@ function renderChecklist() {
   v.forEach(d => {
     const et = etiquetaTurno(d.creado || Date.now());
     if (et !== ultimo) { html += `<div class="hck">${esc(et)}</div>`; ultimo = et; }
-    html += `<div class="item ck"><span class="ckmark">✅</span><div class="txt"><b>${esc(d.texto)}</b><span class="ref" style="color:#64748b">👤 ${d.autor ? '<strong>' + esc(d.autor) + '</strong>' : 'Registrado'}${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmt(d.creado)) : ''}</span></div>${gest ? `<div class="actions"><button title="Eliminar" onclick="borrarCk('${d.id}')">🗑️</button></div>` : ''}</div>`;
+    html += `<div class="item ck"><span class="ckmark">✅</span><div class="txt"><b>${esc(d.texto)}</b>${ckGaleria(d)}<span class="ref" style="color:#64748b">👤 ${d.autor ? '<strong>' + esc(d.autor) + '</strong>' : 'Registrado'}${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmt(d.creado)) : ''}</span></div>${gest ? `<div class="actions"><button title="Eliminar" onclick="borrarCk('${d.id}')">🗑️</button></div>` : ''}</div>`;
   });
   $('listaChecklist').innerHTML = html;
 }
@@ -1550,7 +1640,7 @@ function renderHistorial() {
       ? '📋 Checklist de salida' + (h.autor ? ' · por <strong>' + esc(h.autor) + '</strong>' : '') + tagTurno(h.turnoAutor) + (h.creado ? ' · ' + esc(fmt(h.creado)) : '')
       : '✅ Completada' + (h.completadoPor ? ' por <strong>' + esc(h.completadoPor) + '</strong>' : '') + (h.completado ? ' · ' + esc(fmt(h.completado)) : '') + (h.autor ? ' · agregada por ' + esc(h.autor) + tagTurno(h.turnoAutor) : '');
     const top = prioTxt ? `<div class="htop"><span class="hprio" title="Prioridad que tuvo">${esc(prioTxt)}</span></div>` : '';
-    html += `<div class="item hist">${chk}<div class="txt">${top}<b>${esc(h.texto)}</b>${arch}<span class="ref">${meta}</span>${obs}</div><div class="actions">${puedeGestionar() && !esCk ? `<button onclick="restaurar('${h.id}')">↩️ Restaurar</button>` : ''}${puedeGestionar() ? `<button class="btn-del" onclick="eliminarH('${h.id}')">🗑️ Eliminar</button>` : ''}</div></div>`;
+    html += `<div class="item hist">${chk}<div class="txt">${top}<b>${esc(h.texto)}</b>${ckGaleria(h)}${arch}<span class="ref">${meta}</span>${obs}</div><div class="actions">${puedeGestionar() && !esCk ? `<button onclick="restaurar('${h.id}')">↩️ Restaurar</button>` : ''}${puedeGestionar() ? `<button class="btn-del" onclick="eliminarH('${h.id}')">🗑️ Eliminar</button>` : ''}</div></div>`;
   });
   $('listaHistorial').innerHTML = html || '<p style="color:#94a3b8;padding:12px;margin:0">' + (q ? 'Sin resultados.' : 'El historial está vacío.') + '</p>';
   hActualizarBarra();
@@ -1604,7 +1694,8 @@ function hFilas() {
     'Completada por': h.tipo === 'checklist' ? '' : (h.completadoPor || ''),
     'Fecha completada': h.tipo === 'checklist' ? '' : fmt(h.completado),
     'Observación': (h.observacion && h.observacion.texto) || '',
-    'Archivo adjunto': (h.archivo && h.archivo.nombre) || ''
+    'Archivo adjunto': (h.archivo && h.archivo.nombre) || '',
+    'Imágenes': h.imagenes ? Object.keys(h.imagenes).length : ''
   }));
 }
 function cargarXLSX() {
