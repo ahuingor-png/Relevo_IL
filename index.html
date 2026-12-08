@@ -120,6 +120,8 @@ label{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:upperca
 .item{display:flex;gap:14px;align-items:flex-start;padding:16px 20px;border-bottom:1px solid var(--line);border-left:5px solid #cbd5e1;transition:background .15s}
 .item:last-child{border-bottom:0}.item:hover{background:#f8fafc}
 .item.p-CRITICA{border-left-color:#dc2626}.item.p-ALTA{border-left-color:#ea580c}.item.p-MEDIA{border-left-color:#ca8a04}.item.p-BAJA{border-left-color:#16a34a}
+.item.solo-asist{background:#dcfce7;border-left-color:#16a34a;box-shadow:inset 0 0 0 1px #86efac}
+.item.solo-asist:hover{background:#bbf7d0}
 .badge{padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;color:#fff;letter-spacing:.02em}
 .CRITICA{background:#dc2626}.ALTA{background:#ea580c}.MEDIA{background:#ca8a04}.BAJA{background:#16a34a}
 .txt{flex:1;min-width:0}.txt b{font-size:15.5px;line-height:1.4;font-weight:700;word-break:break-word}
@@ -287,6 +289,9 @@ label{font-size:11px;letter-spacing:.07em;font-weight:700;color:#475569}
 [data-theme="dark"] .card h3{color:#e7ecf6}
 [data-theme="dark"] .list-head{background:#101a2e}
 [data-theme="dark"] .item:hover{background:#19243d}
+[data-theme="dark"] .item.solo-asist{background:#0f2e1c;box-shadow:inset 0 0 0 1px #166534}
+[data-theme="dark"] .item.solo-asist:hover{background:#14391f}
+[data-theme="dark"] .item.solo-asist .ref[style*="15803d"]{color:#4ade80!important}
 [data-theme="dark"] textarea,[data-theme="dark"] input,[data-theme="dark"] select{background:#0e1628;border-color:#33415f;color:#e7ecf6}
 [data-theme="dark"] textarea:focus,[data-theme="dark"] input:focus,[data-theme="dark"] select:focus{border-color:#6c97ec;box-shadow:0 0 0 3px rgba(108,151,236,.2)}
 [data-theme="dark"] label{color:#97a4bd}
@@ -515,7 +520,7 @@ textarea{min-height:96px}
 #lista .item:not(.done) .actions button:first-child{background:var(--navy);border-color:var(--navy);color:#fff}
 #lista .item:not(.done) .actions button:first-child:hover{filter:brightness(1.15)}
 #lista .ref,#listaChecklist .ref{font-size:12px;margin-top:4px}
-#lista .filebox,#lista .obs{padding:7px 10px;font-size:12.5px;margin-top:6px}
+#lista .filebox,#lista .obs,#listaChecklist .filebox,#listaChecklist .obs{padding:7px 10px;font-size:12.5px;margin-top:6px}
 .item.ck{padding:9px 16px}
 #listaChecklist .item>.txt b{font-size:14px}
 #listaChecklist .item>.txt b:empty{display:none}
@@ -613,6 +618,89 @@ html:not([data-theme="dark"]) .drawer-overlay{background:rgba(15,23,42,.35)}
 [data-theme="dark"] .drawer-sep{background:#2b3753}
 [data-theme="dark"] .drawer-item:hover{background:#16213a}
 [data-theme="dark"] .drawer-alert{background:#1a1417}
+/* ================= v6: acabado profesional ================= */
+:root{--r:10px;--ring:rgba(37,99,235,.18)}
+.ico{display:inline-block;vertical-align:-3px;flex:none}
+.stats-bar b{font-size:12px;letter-spacing:.09em;color:#475569}
+.kpis{border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04)}
+.kpi-title{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:#64748b}
+.kpi-l{font-size:12.5px;font-weight:600}
+.kpi-n{font-size:30px;font-weight:700}
+.kpi-bar{height:6px}
+.cols .list-card{border-radius:14px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.04)}
+.list-head{padding:14px 20px;background:#fff}
+.list-head h3{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--ink)}
+.list-head small{font-size:12px;font-weight:500;color:#64748b}
+.list-head .btn-top-hide{background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:var(--r);padding:8px 14px;font-weight:600;font-size:12.5px;transition:filter .15s,box-shadow .15s}
+.list-head .btn-top-hide:hover{filter:brightness(1.18);box-shadow:0 2px 8px rgba(15,32,64,.25)}
+#lista .item{padding:14px 20px;border-left-width:3px;gap:10px 12px;background:#fff;transition:background .15s}
+#lista .item:hover{background:#fbfcfe}
+#lista .item .txt b{font-size:14.5px;font-weight:600;line-height:1.5;color:#0f172a}
+#lista .item .ref.meta,#listaChecklist .ref.meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:#64748b;font-size:12px}
+#lista .item .ref.meta .ico,#listaChecklist .ref.meta .ico{color:#7c3aed;opacity:.85}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border:1px solid transparent}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.CRITICA{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.badge.ALTA{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.badge.MEDIA{background:#fefce8;color:#a16207;border-color:#fde68a}
+.badge.BAJA{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.estado{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600;border:1px solid transparent;background:#f1f5f9;color:#475569}
+.estado::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
+.estado.st-pend{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.estado.st-prog{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.estado.st-prog::before{background:currentColor}
+.estado.st-comp{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.estado.st-comp::before{background:currentColor}
+#lista .item .actions,#listaChecklist .item .actions{display:flex;align-items:center;gap:6px}
+.actions .btn-main{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:var(--r);background:var(--navy);border:1px solid var(--navy);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.01em;transition:filter .15s,box-shadow .15s}
+.actions .btn-main:hover{filter:brightness(1.2);box-shadow:0 2px 8px rgba(15,32,64,.28)}
+.actions .btn-main.ghost{background:#fff;color:#334155;border-color:#cbd5e1}
+.actions .btn-main.ghost:hover{background:#f1f5f9;filter:none;box-shadow:none}
+.actions .ib{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:var(--r);background:#fff;border:1px solid var(--line);color:#64748b;transition:background .15s,color .15s,border-color .15s}
+.actions .ib:hover{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}
+.actions .ib.ib-del:hover{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.actions .ib:focus-visible,.actions .btn-main:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}
+#lista .item .actions select{height:34px;padding:0 28px 0 11px;border-radius:var(--r);border:1px solid var(--line);background:#fff;color:#334155;font-size:12px;font-weight:600;letter-spacing:.03em}
+#lista .item:not(.done) .actions button.ib:first-child{background:#fff;color:#64748b;border-color:var(--line)}
+.obs{background:#fffbeb;border:1px solid #fde68a;border-left:3px solid #f59e0b;border-radius:8px;color:#78350f}
+.obs small{display:block;margin-top:3px;color:#a16207;font-size:11.5px}
+.hck{display:flex;align-items:center;gap:8px;padding:9px 20px;background:#f8fafc;color:#334155;border-bottom:1px solid var(--line);border-top:1px solid var(--line);font-size:11.5px;letter-spacing:.07em}
+.hck::before{content:"";width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+#listaChecklist .item.ck{padding:13px 20px;align-items:center;gap:12px;border-left:3px solid #16a34a;background:#fff}
+#listaChecklist .item.ck:hover{background:#fbfcfe}
+.ckmark{display:flex;color:#16a34a}
+#listaChecklist .item>.txt b{font-size:14px;font-weight:600}
+.sep{background:#f8fafc;color:#475569;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;padding:9px 20px}
+@media(max-width:600px){
+  .list-head{padding:12px 14px}
+  #lista .item,#listaChecklist .item.ck{padding:12px 14px}
+  .actions .btn-main{flex:1;justify-content:center}
+}
+[data-theme="dark"] .stats-bar b,[data-theme="dark"] .kpi-title{color:#97a4bd}
+[data-theme="dark"] .list-head{background:#141d32}
+[data-theme="dark"] .list-head h3{color:#e6ecf8}
+[data-theme="dark"] .list-head .btn-top-hide{background:#2563eb;border-color:#2563eb;color:#fff}
+[data-theme="dark"] #lista .item,[data-theme="dark"] #listaChecklist .item.ck{background:#141d32}
+[data-theme="dark"] #lista .item:hover,[data-theme="dark"] #listaChecklist .item.ck:hover{background:#19243d}
+[data-theme="dark"] #lista .item .txt b,[data-theme="dark"] #listaChecklist .item .txt b{color:#e6ecf8}
+[data-theme="dark"] .badge.CRITICA{background:#2a1517;color:#fca5a5;border-color:#5b2226}
+[data-theme="dark"] .badge.ALTA{background:#2a1b10;color:#fdba74;border-color:#5a3418}
+[data-theme="dark"] .badge.MEDIA{background:#26210d;color:#fde047;border-color:#554a14}
+[data-theme="dark"] .badge.BAJA{background:#102418;color:#86efac;border-color:#1c4a2c}
+[data-theme="dark"] .estado.st-pend{background:#182238;color:#aab6cc;border-color:#2b3753}
+[data-theme="dark"] .estado.st-prog{background:#13213f;color:#93b4ff;border-color:#25407a}
+[data-theme="dark"] .estado.st-comp{background:#102418;color:#86efac;border-color:#1c4a2c}
+[data-theme="dark"] .actions .btn-main{background:#2563eb;border-color:#2563eb}
+[data-theme="dark"] .actions .btn-main.ghost{background:#101a2e;color:#dbe3f1;border-color:#33415f}
+[data-theme="dark"] .actions .ib,[data-theme="dark"] #lista .item .actions select{background:#101a2e;border-color:#33415f;color:#aab6cc}
+[data-theme="dark"] .actions .ib:hover{background:#19243d;color:#fff}
+[data-theme="dark"] .actions .ib.ib-del:hover{background:#2a1517;color:#fca5a5;border-color:#5b2226}
+[data-theme="dark"] #lista .item:not(.done) .actions button.ib:first-child{background:#101a2e;color:#aab6cc;border-color:#33415f}
+[data-theme="dark"] .hck,[data-theme="dark"] .sep{background:#101a2e;color:#aab6cc;border-color:#2b3753}
+[data-theme="dark"] .obs{background:#2a1f14;border-color:#5a3a1c;border-left-color:#f59e0b;color:#f3e3d0}
+[data-theme="dark"] .obs small{color:#e0b98a}
+[data-theme="dark"] .ckmark{color:#4ade80}
+[data-theme="dark"] #lista .item .ref.meta .ico,[data-theme="dark"] #listaChecklist .ref.meta .ico{color:#a78bfa}
 </style></head>
 <body>
 <div id="login">
@@ -667,6 +755,7 @@ html:not([data-theme="dark"]) .drawer-overlay{background:rgba(15,23,42,.35)}
    <button type="button" class="drawer-item" id="btnHistorial">📜 Historial</button>
    <button type="button" class="drawer-item" id="btnConectados">🟢 Conectados <span class="cnt" id="cntConectados">0</span></button>
    <button type="button" class="drawer-item hidden" id="btnUsuarios">👥 Usuarios</button>
+   <button type="button" class="drawer-item hidden" id="btnTurnoAdmin" title="Cambia entre Automático, Día y Noche">🕐 Mi turno: Automático</button>
    <button type="button" class="drawer-item hidden" id="btnInstalar">📲 Instalar app</button>
    <button type="button" class="drawer-item" id="btnTema" aria-label="Cambiar entre modo claro y oscuro"><span class="t-osc">🌙 Modo oscuro</span><span class="t-cla">☀️ Modo claro</span></button>
    <div class="drawer-sep"></div>
@@ -770,6 +859,7 @@ html:not([data-theme="dark"]) .drawer-overlay{background:rgba(15,23,42,.35)}
       </div>
 
       <label>Prioridad</label>
+      <label id="lblSoloAsist" class="hidden" hidden style="display:none;align-items:center;gap:8px;margin:0 0 10px;cursor:pointer;font-weight:600"><input type="checkbox" id="soloAsist" style="width:auto;margin:0"> 🟢 Solo Asistentes y Administrativos pueden tomar este relevo (no Operarios) <span style="font-weight:400;color:#64748b">(si no lo marcas, cualquiera puede tomarlo)</span></label>
       <div class="row"><select id="prior"><option>CRÍTICA</option><option>ALTA</option><option selected>MEDIA</option><option>BAJA</option></select><button class="btn" id="btnAgregar" onclick="agregar()">+ Agregar</button></div>
        <p id="msg" style="color:#16a34a"></p>
       </div>
@@ -779,6 +869,7 @@ html:not([data-theme="dark"]) .drawer-overlay{background:rgba(15,23,42,.35)}
        <textarea id="textoReal" placeholder="Escribe aquí lo que se realizó durante tu turno, antes de enviar el relevo. Todo lo que escribas se guardará como un solo ítem del checklist."></textarea>
        <div class="ckimgbar"><button type="button" class="btn-img" id="btnCkImg">🖼️ Agregar imagen</button><input type="file" id="ckImgFile" accept="image/*" multiple hidden><span class="tip">También puedes pegarla (Ctrl+V) o arrastrarla aquí · máx. 3</span></div>
        <div class="ckthumbs" id="ckThumbs"></div>
+       <div class="ckimgbar"><button type="button" class="btn-img" id="btnCkArch">📎 Adjuntar archivo (Excel, PDF…)</button><input type="file" id="ckArchFile" hidden><span class="tip" id="ckArchName">Ningún archivo seleccionado · máx. 3 MB</span><button type="button" class="btn-img hidden" id="btnCkArchQuitar" title="Quitar archivo">✖</button></div>
        <p class="tip">Es solo informativo: lo que ya se hizo durante el turno. No forma parte de los relevos pendientes, no se tacha y lo verá también el turno que recibe. Pasa al historial al terminar el turno siguiente.</p>
        <button type="button" class="btn" id="btnRealizadas" style="width:100%;height:44px">📋 Registrar checklist de salida</button>
        <p id="msgReal" style="color:#16a34a"></p>
@@ -827,13 +918,13 @@ html:not([data-theme="dark"]) .drawer-overlay{background:rgba(15,23,42,.35)}
 
     <div class="cols">
     <div class="card list-card">
-     <div class="list-head"><h3>Actividades del relevo</h3><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><small>Ordenadas por prioridad</small><button type="button" class="btn-top-hide" onclick="abrirForm(false)">＋ Agregar</button></div></div>
+     <div class="list-head"><h3>Actividades del relevo</h3><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><small>Ordenadas por prioridad</small><button type="button" class="btn-top-hide" onclick="abrirForm(false)">+ Agregar</button></div></div>
      <div id="lista"></div>
      <p id="vacio"><span style="font-size:34px;display:block;margin-bottom:8px">📋</span><b style="display:block;color:#64748b;font-size:15px">Sin relevos todavía</b>Las actividades que agregues aparecerán aquí, ordenadas por prioridad.</p>
     </div>
 
     <div class="card list-card" id="cardChecklist">
-     <div class="list-head"><h3>📋 Checklist de salida</h3><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><small>Informativo · hecho en el turno</small><button type="button" class="btn-top-hide" onclick="abrirForm(true)">＋ Agregar</button></div></div>
+     <div class="list-head"><h3>Checklist de salida</h3><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><small>Informativo · hecho en el turno</small><button type="button" class="btn-top-hide" onclick="abrirForm(true)">+ Agregar</button></div></div>
      <div id="listaChecklist"></div>
      <p id="ckVacio" style="text-align:center;color:#94a3b8;padding:30px 20px;margin:0"><span style="font-size:34px;display:block;margin-bottom:8px">📋</span><b style="display:block;color:#64748b;font-size:15px">Sin checklist todavía</b>Lo que se haga durante el turno aparecerá aquí.</p>
     </div>
@@ -869,10 +960,36 @@ const turnoActual = () => { const h = new Date().getHours(); return (h >= 8 && h
 const turnoDeAutor = () => miTurno || turnoActual();
 const iconoTurno = t => t === 'Noche' ? '🌙' : '☀️';
 const tagTurno = t => t ? ` · <strong>${iconoTurno(t)} Turno ${esc(t)}</strong>` : '';
-// Admin y Administrativo: editan, borran, cambian prioridad y ponen observaciones.
-// Operario y Asistente: ven los relevos, agregan nuevos y avanzan su estado.
-// Llave admin: el admin puede darle a un Asistente el mismo nivel que Administrativo.
-const puedeGestionar = () => miRol === 'admin' || miRol === 'Administrativo' || miLlave;
+// Admin, Administrativo y Asistente: editan, borran, cambian prioridad y ponen observaciones.
+// Operario: ve los relevos, agrega nuevos y avanza su estado.
+// Llave admin: además le da al Asistente la gestión de usuarios (como un Administrativo).
+const puedeGestionar = () => miRol === 'admin' || miRol === 'Administrativo' || miRol === 'Asistente' || miLlave;
+// Quién puede marcar un relevo como "solo asistentes"
+const puedeRestringir = () => miRol === 'admin' || miRol === 'Administrativo' || miLlave;
+// Un relevo "solo asistentes" lo puede tomar un Asistente o un Administrativo (y el admin); el Operario no
+function mostrarSoloAsist() {
+  const ver = miRol !== 'Operario' && puedeRestringir();
+  const l = $('lblSoloAsist'); if (!l) return;
+  l.hidden = !ver; l.classList.toggle('hidden', !ver); l.style.display = ver ? 'flex' : 'none';
+  if (!ver) $('soloAsist').checked = false;
+}
+// Íconos (SVG de línea, heredan el color del texto)
+const _svg = (p, w = 15) => `<svg class="ico" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICO = {
+  chat: _svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  edit: _svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  trash: _svg('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'),
+  user: _svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', 13),
+  ok: _svg('<circle cx="12" cy="12" r="10"/><polyline points="8 12.5 11 15.5 16 9"/>', 20),
+  lock: _svg('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 14),
+  take: _svg('<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>', 14),
+  done: _svg('<polyline points="20 6 9 17 4 12"/>', 14),
+  redo: _svg('<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>', 14)
+};
+const estSlug = e => e === 'Pendiente' ? 'pend' : e === 'En progreso' ? 'prog' : e === 'Completada' ? 'comp' : 'otro';
+// Los Operarios no ven en el historial los relevos que eran solo para Asistentes
+const histVisibles = () => miRol === 'Operario' ? historial.filter(h => !h.soloAsistente) : historial;
+const puedeTomar = d => !d.soloAsistente || miRol !== 'Operario';
 
 let datos = [], checklist = [], historial = [], unsubH = null;
 let pendingFile = null;
@@ -893,23 +1010,48 @@ function leerArchivo(f) {
   if (!$('texto').value.trim()) $('texto').value = 'Relevo con archivo: ' + f.name;
 }
 
+// ---- Archivo (Excel, PDF…) adjunto al checklist de salida
+let ckArchivoSel = null;
+function ckArchPintar() {
+  $('ckArchName').textContent = ckArchivoSel ? '✅ ' + ckArchivoSel.name + ' (' + Math.round(ckArchivoSel.size / 1024) + ' KB) listo para registrar' : 'Ningún archivo seleccionado · máx. 3 MB';
+  $('btnCkArchQuitar').classList.toggle('hidden', !ckArchivoSel);
+}
+$('btnCkArch').addEventListener('click', () => $('ckArchFile').click());
+$('ckArchFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > MAX_MB * 1024 * 1024) { e.target.value = ''; return alert('Archivo muy grande (máx. ' + MAX_MB + ' MB)'); }
+  ckArchivoSel = f; ckArchPintar();
+});
+$('btnCkArchQuitar').addEventListener('click', () => { ckArchivoSel = null; $('ckArchFile').value = ''; ckArchPintar(); });
+
 // ---- Actividades realizadas (se guardan ya completadas)
 $('btnRealizadas').addEventListener('click', async () => {
   const lineas = [$('textoReal').value.replace(/\t+/g, ' · ').replace(/[ ]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()];
-  if (!lineas[0] && !ckPend.length) return alert('Escribe los ítems del checklist de salida o agrega una imagen');
+  if (!lineas[0] && !ckPend.length && !ckArchivoSel) return alert('Escribe los ítems del checklist de salida, agrega una imagen o adjunta un archivo');
+  if (!lineas[0] && ckArchivoSel) lineas[0] = 'Checklist con archivo: ' + ckArchivoSel.name;
   const btn = $('btnRealizadas'), msg = $('msgReal'); btn.disabled = true;
   try {
+    let archivo = null, dataUrl = null;
+    if (ckArchivoSel) {
+      if (ckArchivoSel.size > MAX_MB * 1024 * 1024) throw new Error('Archivo muy grande (máx. ' + MAX_MB + ' MB)');
+      msg.style.color = '#64748b'; msg.textContent = 'Subiendo archivo…';
+      dataUrl = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => no(fr.error); fr.readAsDataURL(ckArchivoSel); });
+      archivo = { nombre: ckArchivoSel.name, tipo: ckArchivoSel.type || 'application/octet-stream', size: ckArchivoSel.size };
+    }
     const base = Date.now(), cambios = {};
     lineas.forEach((t, i) => {
-      cambios['relevos/r' + base + '_' + String(i).padStart(3, '0')] = {
+      const idCk = 'r' + base + '_' + String(i).padStart(3, '0');
+      cambios['relevos/' + idCk] = {
         tipo: 'checklist', texto: t, ref: '', prior: 'MEDIA', estado: 'Checklist', autor: miNombre, turnoAutor: turnoDeAutor(),
         creado: serverTimestamp()
       };
-      if (ckPend.length) cambios['relevos/r' + base + '_' + String(i).padStart(3, '0')].imagenes = ckPend.slice();
+      if (ckPend.length) cambios['relevos/' + idCk].imagenes = ckPend.slice();
+      if (i === 0 && archivo) { cambios['relevos/' + idCk].archivo = archivo; cambios['archivos/' + idCk] = { data: dataUrl }; }
     });
     await update(dbRef(db), cambios);
     $('textoReal').value = '';
     ckPend = []; ckPintar();
+    ckArchivoSel = null; $('ckArchFile').value = ''; ckArchPintar();
     msg.style.color = '#16a34a';
     msg.textContent = 'Ítem registrado en el checklist de salida';
     $('textoReal').focus();
@@ -1076,6 +1218,7 @@ window.agregar = async () => {
       const cambios = {};
       cambios['relevos/' + id] = {
         texto: lineas[i], ref, prior: p, estado: 'Pendiente', autor: miNombre, turnoAutor: turnoDeAutor(),
+        soloAsistente: puedeRestringir() && $('soloAsist').checked,
         archivo: i === 0 ? archivo : null,
         creado: serverTimestamp()
       };
@@ -1083,7 +1226,7 @@ window.agregar = async () => {
       if (i === 0 && dataUrl) cambios['archivos/' + id] = { data: dataUrl };
       await update(dbRef(db), cambios);
     }
-    $('texto').value = ''; $('ref').value = ''; pendingFile = null; fileInput.value = '';
+    $('texto').value = ''; $('ref').value = ''; pendingFile = null; fileInput.value = ''; $('soloAsist').checked = false;
     $('fileName').textContent = 'Ningún archivo seleccionado';
     $('zonaAdjuntar').classList.add('hidden');
     $('btnAdjuntar').innerHTML = '📎 Adjuntar archivo &nbsp;▸ <span style="font-weight:400;color:#64748b">Mostrar / Ocultar</span>';
@@ -1101,6 +1244,7 @@ window.agregar = async () => {
 };
 window.avanzar = async id => {
   const d = datos.find(x => x.id === id); if (!d) return;
+  if (d.estado === 'Pendiente' && !puedeTomar(d)) return alert('Este relevo no está disponible para Operarios');
   const next = d.estado === 'Pendiente' ? 'En progreso' : d.estado === 'En progreso' ? 'Completada' : 'Pendiente';
   let extra;
   if (next === 'En progreso') extra = { tomadoPor: miNombre, tomado: serverTimestamp(), completado: null, completadoPor: null };
@@ -1123,7 +1267,7 @@ window.cambiarPrior = async (id, v) => {
 };
 window.observar = async id => {
   if (!puedeGestionar()) return alert('Tu categoría no permite poner observaciones');
-  const d = datos.find(x => x.id === id); if (!d) return;
+  const d = datos.find(x => x.id === id) || checklist.find(x => x.id === id); if (!d) return;
   const n = prompt('Observación para este relevo (déjala vacía para quitarla):', (d.observacion && d.observacion.texto) || '');
   if (n === null) return;
   const t = n.trim().slice(0, 500);
@@ -1133,7 +1277,7 @@ window.observar = async id => {
 window.borrarCk = async id => {
   if (!puedeGestionar()) return alert('Tu categoría no permite eliminar ítems del checklist');
   if (!confirm('¿Eliminar este ítem del checklist de salida?')) return;
-  try { await update(dbRef(db), { ['relevos/' + id]: null }); } catch (e) { alert('Error: ' + (e.code || e.message)); }
+  try { await update(dbRef(db), { ['relevos/' + id]: null, ['archivos/' + id]: null }); } catch (e) { alert('Error: ' + (e.code || e.message)); }
 };
 window.borrar = async id => {
   if (!puedeGestionar()) return alert('Tu categoría no permite eliminar relevos');
@@ -1145,7 +1289,7 @@ window.borrar = async id => {
 };
 
 window.descargar = async id => {
-  const d = datos.find(x => x.id === id) || historial.find(x => x.id === id); if (!d || !d.archivo) return;
+  const d = datos.find(x => x.id === id) || checklist.find(x => x.id === id) || histVisibles().find(x => x.id === id); if (!d || !d.archivo) return;
   try {
     const s = await get(dbRef(db, 'archivos/' + id));
     if (!s.exists()) return alert('El archivo ya no está disponible');
@@ -1185,7 +1329,7 @@ function render() {
     const clase = (d.prior || '').replace('Í', 'I');
     const fecha = d.creado ? new Date(d.creado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '';
     const metaHtml = (d.autor || fecha)
-      ? `<span class="ref" style="color:#64748b">👤 ${d.autor ? 'Agregado por <strong>' + esc(d.autor) + '</strong>' : 'Agregado'}${tagTurno(d.turnoAutor)}${fecha ? ' · ' + esc(fecha) : ''}</span>`
+      ? `<span class="ref meta" style="color:#64748b">${ICO.user} ${d.autor ? 'Agregado por <strong>' + esc(d.autor) + '</strong>' : 'Agregado'}${tagTurno(d.turnoAutor)}${fecha ? ' · ' + esc(fecha) : ''}</span>`
       : '';
     const o = d.observacion;
     const obsHtml = (o && o.texto)
@@ -1193,7 +1337,10 @@ function render() {
       : '';
     const gest = puedeGestionar();
     const priorSel = `<select title="Cambiar prioridad" onchange="cambiarPrior('${d.id}', this.value)">${Object.keys(orden).map(k => `<option${k === d.prior ? ' selected' : ''}>${k}</option>`).join('')}</select>`;
-    return (i === primeraComp ? sepHtml : '') + `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''}"><span class="badge ${clase}">⚠ ${esc(d.prior)}</span><div class="txt"><b>${esc(d.texto)}</b>${refHtml}${fileHtml}${metaHtml}${infoToma(d)}${obsHtml}</div><span class="estado">${esc(d.estado)}</span><div class="actions"><button onclick="avanzar('${d.id}')">${d.estado === 'Completada' ? '↩ Reabrir' : d.estado === 'Pendiente' ? '🙋 Tomar relevo' : '✔ Completar'}</button>${gest ? `${priorSel}<button title="Observación" onclick="observar('${d.id}')">💬</button><button onclick="editar('${d.id}')">✏️</button><button onclick="borrar('${d.id}')">🗑️</button>` : ''}</div></div>`;
+    const soloA = d.soloAsistente === true;
+    const tagSolo = soloA ? `<span class="ref" style="color:#15803d;font-weight:700">🟢 Solo Asistentes y Administrativos pueden tomarlo</span>` : '';
+    const btnAv = (d.estado === 'Pendiente' && !puedeTomar(d)) ? `<button class="btn-main" disabled title="No disponible para Operarios" style="opacity:.55;cursor:not-allowed">${ICO.lock} No para Operarios</button>` : null;
+    return (i === primeraComp ? sepHtml : '') + `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''} ${soloA ? 'solo-asist' : ''}"><span class="badge ${clase}">${esc(d.prior)}</span><div class="txt"><b>${esc(d.texto)}</b>${refHtml}${fileHtml}${metaHtml}${tagSolo}${infoToma(d)}${obsHtml}</div><span class="estado st-${estSlug(d.estado)}">${esc(d.estado)}</span><div class="actions">${btnAv || `<button class="btn-main${d.estado === 'Completada' ? ' ghost' : ''}" onclick="avanzar('${d.id}')">${d.estado === 'Completada' ? ICO.redo + ' Reabrir' : d.estado === 'Pendiente' ? ICO.take + ' Tomar relevo' : ICO.done + ' Completar'}</button>`}${gest ? `${priorSel}<button class="ib" title="Observación" aria-label="Observación" onclick="observar('${d.id}')">${ICO.chat}</button><button class="ib" title="Editar" aria-label="Editar" onclick="editar('${d.id}')">${ICO.edit}</button><button class="ib ib-del" title="Eliminar" aria-label="Eliminar" onclick="borrar('${d.id}')">${ICO.trash}</button>` : ''}</div></div>`;
   }).join('');
   renderChecklist();
   renderDetalle();
@@ -1207,7 +1354,10 @@ function renderChecklist() {
   v.forEach(d => {
     const et = etiquetaTurno(d.creado || Date.now());
     if (et !== ultimo) { html += `<div class="hck">${esc(et)}</div>`; ultimo = et; }
-    html += `<div class="item ck"><span class="ckmark">✅</span><div class="txt"><b>${esc(d.texto)}</b>${ckGaleria(d)}<span class="ref" style="color:#64748b">👤 ${d.autor ? '<strong>' + esc(d.autor) + '</strong>' : 'Registrado'}${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmt(d.creado)) : ''}</span></div>${gest ? `<div class="actions"><button title="Eliminar" onclick="borrarCk('${d.id}')">🗑️</button></div>` : ''}</div>`;
+    const archCk = d.archivo ? `<div class="filebox">📎 <a href="#" onclick="descargar('${d.id}');return false">⬇ ${esc(d.archivo.nombre)}</a></div>` : '';
+    const oc = d.observacion;
+    const obsCk = (oc && oc.texto) ? `<div class="obs">💬 <b>Observación:</b> ${esc(oc.texto)}<small>${oc.autor ? esc(oc.autor) : ''}${oc.fecha ? ' · ' + esc(new Date(oc.fecha).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })) : ''}</small></div>` : '';
+    html += `<div class="item ck"><span class="ckmark">${ICO.ok}</span><div class="txt"><b>${esc(d.texto)}</b>${ckGaleria(d)}${archCk}<span class="ref meta" style="color:#64748b">${ICO.user} ${d.autor ? '<strong>' + esc(d.autor) + '</strong>' : 'Registrado'}${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmt(d.creado)) : ''}</span>${obsCk}</div>${gest ? `<div class="actions"><button class="ib" title="Observación" aria-label="Observación" onclick="observar('${d.id}')">${ICO.chat}</button><button class="ib ib-del" title="Eliminar" aria-label="Eliminar" onclick="borrarCk('${d.id}')">${ICO.trash}</button></div>` : ''}</div>`;
   });
   $('listaChecklist').innerHTML = html;
 }
@@ -1272,7 +1422,7 @@ function renderDetalle() {
   $('listaDetalle').innerHTML = lista.length ? lista.map(d => {
     const clase = (d.prior || '').replace('Í', 'I');
     const meta = (d.autor || d.creado) ? `<span class="ref" style="color:#64748b">👤 Agregado por <strong>${esc(d.autor || '—')}</strong>${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmtF(d.creado)) : ''}</span>` : '';
-    return `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''}"><span class="badge ${clase}">⚠ ${esc(d.prior)}</span><div class="txt"><b>${esc(d.texto)}</b>${meta}${infoToma(d)}</div><span class="estado">${esc(d.estado)}</span><div class="actions">${d.estado === 'Pendiente' ? `<button onclick="avanzar('${d.id}')">🙋 Tomar relevo</button>` : ''}</div></div>`;
+    return `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''}"><span class="badge ${clase}">${esc(d.prior)}</span><div class="txt"><b>${esc(d.texto)}</b>${meta}${infoToma(d)}</div><span class="estado">${esc(d.estado)}</span><div class="actions">${d.estado === 'Pendiente' ? `<button onclick="avanzar('${d.id}')">🙋 Tomar relevo</button>` : ''}</div></div>`;
   }).join('') : '<p style="color:#94a3b8;padding:20px;margin:0;text-align:center">No hay relevos en esta categoría.</p>';
 }
 window.verDetalleChip = k => { detFiltro = k; renderDetalle(); };
@@ -1626,7 +1776,8 @@ function escucharHistorial() {
 }
 function renderHistorial() {
   const q = $('hBuscar').value.trim().toLowerCase();
-  const v = q ? historial.filter(h => [h.texto, h.autor, h.turno, h.turnoAutor, h.completadoPor].join(' ').toLowerCase().includes(q)) : historial;
+  const base = histVisibles();
+  const v = q ? base.filter(h => [h.texto, h.autor, h.turno, h.turnoAutor, h.completadoPor].join(' ').toLowerCase().includes(q)) : base;
   const fmt = ms => ms ? new Date(ms).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '';
   let ultimo = null, html = '';
   v.forEach(h => {
@@ -1640,7 +1791,7 @@ function renderHistorial() {
       ? '📋 Checklist de salida' + (h.autor ? ' · por <strong>' + esc(h.autor) + '</strong>' : '') + tagTurno(h.turnoAutor) + (h.creado ? ' · ' + esc(fmt(h.creado)) : '')
       : '✅ Completada' + (h.completadoPor ? ' por <strong>' + esc(h.completadoPor) + '</strong>' : '') + (h.completado ? ' · ' + esc(fmt(h.completado)) : '') + (h.autor ? ' · agregada por ' + esc(h.autor) + tagTurno(h.turnoAutor) : '');
     const top = prioTxt ? `<div class="htop"><span class="hprio" title="Prioridad que tuvo">${esc(prioTxt)}</span></div>` : '';
-    html += `<div class="item hist">${chk}<div class="txt">${top}<b>${esc(h.texto)}</b>${ckGaleria(h)}${arch}<span class="ref">${meta}</span>${obs}</div><div class="actions">${puedeGestionar() && !esCk ? `<button onclick="restaurar('${h.id}')">↩️ Restaurar</button>` : ''}${puedeGestionar() ? `<button class="btn-del" onclick="eliminarH('${h.id}')">🗑️ Eliminar</button>` : ''}</div></div>`;
+    html += `<div class="item hist">${chk}<div class="txt">${top}<b>${esc(h.texto)}</b>${ckGaleria(h)}${arch}<span class="ref">${meta}${h.soloAsistente ? ' · <strong style="color:#15803d">🟢 Solo Asistentes</strong>' : ''}</span>${obs}</div><div class="actions">${puedeGestionar() && !esCk ? `<button onclick="restaurar('${h.id}')">↩️ Restaurar</button>` : ''}${puedeGestionar() ? `<button class="btn-del" onclick="eliminarH('${h.id}')">🗑️ Eliminar</button>` : ''}</div></div>`;
   });
   $('listaHistorial').innerHTML = html || '<p style="color:#94a3b8;padding:12px;margin:0">' + (q ? 'Sin resultados.' : 'El historial está vacío.') + '</p>';
   hActualizarBarra();
@@ -1649,7 +1800,8 @@ function renderHistorial() {
 const hSel = new Set();
 function hVisibles() {
   const q = $('hBuscar').value.trim().toLowerCase();
-  return q ? historial.filter(h => [h.texto, h.autor, h.turno, h.turnoAutor, h.completadoPor].join(' ').toLowerCase().includes(q)) : historial;
+  const base = histVisibles();
+  return q ? base.filter(h => [h.texto, h.autor, h.turno, h.turnoAutor, h.completadoPor].join(' ').toLowerCase().includes(q)) : base;
 }
 function hActualizarBarra() {
   const g = puedeGestionar();
@@ -1668,7 +1820,7 @@ $('btnHSelTodo').addEventListener('click', () => {
 async function hEliminar(ids) {
   if (!puedeGestionar()) return alert('Tu categoría no permite eliminar del historial');
   if (!ids.length) return;
-  const cambios = {}; ids.forEach(id => cambios['historial/' + id] = null);
+  const cambios = {}; ids.forEach(id => { cambios['historial/' + id] = null; const h = historial.find(x => x.id === id); if (h && h.archivo) cambios['archivos/' + id] = null; });
   try { await update(dbRef(db), cambios); ids.forEach(id => hSel.delete(id)); }
   catch (e) { alert('Error: ' + (e.code || e.message)); }
 }
@@ -1823,13 +1975,79 @@ async function detenerPresencia() {
   if (r) { try { await remove(r); } catch (e) { /* onDisconnect lo limpia igual */ } }
 }
 
+// ---- Perfil en vivo: si el admin cambia tu categoría, turno o llave, se aplica sin cerrar sesión
+let unsubPerfil = null;
+// ---- Turno del administrador: Automático (según la hora) / Día / Noche, guardado en admin/turno
+function pintarTurnoAdmin() {
+  const b = $('btnTurnoAdmin'); if (!b) return;
+  b.classList.toggle('hidden', miRol !== 'admin');
+  b.textContent = '🕐 Mi turno: ' + (miTurno ? iconoTurno(miTurno) + ' ' + miTurno : 'Automático');
+  if (miRol === 'admin') {
+    const u = auth.currentUser;
+    $('who').textContent = 'Admin · ' + (u && u.email ? u.email.replace(DOMINIO, '') : '') + (miTurno ? ' · ' + iconoTurno(miTurno) + ' ' + miTurno : '');
+  }
+}
+async function cargarTurnoAdmin() {
+  try { const v = (await get(dbRef(db, 'admin/turno'))).val(); miTurno = (v === 'Día' || v === 'Noche') ? v : ''; }
+  catch (_) { miTurno = ''; }
+  pintarTurnoAdmin();
+  if (presRef) update(presRef, { turno: miTurno }).catch(() => {});
+}
+$('btnTurnoAdmin').addEventListener('click', async () => {
+  if (miRol !== 'admin') return;
+  const sig = miTurno === '' ? 'Día' : miTurno === 'Día' ? 'Noche' : '';
+  try { await set(dbRef(db, 'admin/turno'), sig); }
+  catch (e) { return alert('No se pudo guardar el turno: ' + (e.code || e.message)); }
+  miTurno = sig; pintarTurnoAdmin();
+  if (presRef) update(presRef, { turno: miTurno }).catch(() => {});
+  toast(sig ? 'Tu turno ahora es ' + sig + '. Se aplica a lo que registres desde ahora.' : 'Tu turno vuelve a ser automático (según la hora).');
+});
+function toast(msg) {
+  let t = $('toastPerfil');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'toastPerfil'; t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9998;max-width:calc(100vw - 32px);background:#0f2040;color:#fff;padding:12px 18px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.35);text-align:center';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 6000);
+}
+function aplicarPermisosPerfil(p) {
+  $('who').textContent = p.nombres + ' ' + p.apellidos + ' · ' + p.categoria + (p.turno ? ' · ' + iconoTurno(p.turno) + ' ' + p.turno : '') + (miLlave ? ' 🔑' : '');
+  const puedeCrear = miRol === 'Administrativo' || miLlave;
+  $('btnUsuarios').classList.toggle('hidden', !puedeCrear);
+  mostrarSoloAsist();
+  if (puedeCrear) { if (!unsubU) escucharUsuarios(); }
+  else { if (unsubU) { unsubU(); unsubU = null; } usuarios = []; $('listaUsuarios').innerHTML = ''; $('panelUsuarios').classList.add('hidden'); }
+  if (presRef) update(presRef, { nombre: miNombre, rol: miRol, turno: miTurno }).catch(() => {});
+  render(); renderHistorial();
+}
+function escucharMiPerfil(user) {
+  if (unsubPerfil) { unsubPerfil(); unsubPerfil = null; }
+  unsubPerfil = onValue(dbRef(db, 'usuarios/' + user.uid), snap => {
+    const p = snap.val();
+    if (!p || p.activo !== true) {
+      $('lerr').textContent = 'Tu acceso fue deshabilitado. Contacta al administrador.';
+      signOut(auth); return;
+    }
+    const antes = [miRol, miLlave, miTurno, miNombre].join('|'), rolAntes = miRol, llaveAntes = miLlave;
+    miRol = p.categoria; miNombre = p.nombres + ' ' + p.apellidos; miTurno = p.turno || '';
+    miLlave = p.categoria === 'Asistente' && p.llaveAdmin === true;
+    if ([miRol, miLlave, miTurno, miNombre].join('|') === antes) return;
+    aplicarPermisosPerfil(p);
+    if (rolAntes !== miRol) toast('Tu categoría cambió a ' + miRol + '. Ya tienes los permisos nuevos.');
+    else if (llaveAntes !== miLlave) toast(miLlave ? 'Te dieron la llave admin 🔑' : 'Te quitaron la llave admin');
+  }, err => console.error('Perfil: no se pudo escuchar', err));
+}
 onAuthStateChanged(auth, async user => {
+  if (unsubPerfil) { unsubPerfil(); unsubPerfil = null; }
   if (unsub) { unsub(); unsub = null; }
   if (unsubU) { unsubU(); unsubU = null; }
   datosListos = false;
   if (unsubH) { unsubH(); unsubH = null; }
   historial = [];
   if (!user) {
+    miRol = ''; miLlave = false; esAdminReal = false; miTurno = ''; mostrarSoloAsist(); pintarTurnoAdmin();
     pararEscuchaPresencia(); presRef = null; presData = {}; $('panelConectados').classList.add('hidden'); renderConectados();
     $('panelHistorial').classList.add('hidden'); $('panelDetalle').classList.add('hidden');
     $('splash').classList.add('hidden');
@@ -1868,6 +2086,7 @@ onAuthStateChanged(auth, async user => {
   // Admin y Administrativo: mismo nivel de acceso (crear, ver, modificar y eliminar usuarios).
   const puedeCrear = esAdmin || miRol === 'Administrativo' || miLlave;
   $('btnUsuarios').classList.toggle('hidden', !puedeCrear);
+  mostrarSoloAsist();
   if (puedeCrear) escucharUsuarios();
   else $('listaUsuarios').innerHTML = '';
   setConn('Conectando…');
@@ -1886,6 +2105,8 @@ onAuthStateChanged(auth, async user => {
     datosListos = true;
     setConn('Sin conexión: ' + (err.code || err.message), 'err');
   });
+  if (!esAdmin) escucharMiPerfil(user); else cargarTurnoAdmin();
+  pintarTurnoAdmin();
   mostrarSplash(user.uid);
 });
 // Cada minuto: oculta lo vencido y (admin/administrativos) lo archiva en la nube
