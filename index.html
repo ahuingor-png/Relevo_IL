@@ -990,6 +990,9 @@ const estSlug = e => e === 'Pendiente' ? 'pend' : e === 'En progreso' ? 'prog' :
 // Los Operarios no ven en el historial los relevos que eran solo para Asistentes
 const histVisibles = () => miRol === 'Operario' ? historial.filter(h => !h.soloAsistente) : historial;
 const puedeTomar = d => !d.soloAsistente || miRol !== 'Operario';
+// Relevo "solo asistentes": el Operario ve la tarjeta verde pero NO su contenido (texto, enlace, archivo, observación)
+const contenidoOculto = d => d.soloAsistente === true && miRol === 'Operario';
+const TXT_RESERVADO = '<b style="color:#15803d">🔒 Contenido reservado para Asistentes y Administrativos</b>';
 
 let datos = [], checklist = [], historial = [], unsubH = null;
 let pendingFile = null;
@@ -1290,6 +1293,7 @@ window.borrar = async id => {
 
 window.descargar = async id => {
   const d = datos.find(x => x.id === id) || checklist.find(x => x.id === id) || histVisibles().find(x => x.id === id); if (!d || !d.archivo) return;
+  if (contenidoOculto(d)) return alert('Este contenido es solo para Asistentes y Administrativos');
   try {
     const s = await get(dbRef(db, 'archivos/' + id));
     if (!s.exists()) return alert('El archivo ya no está disponible');
@@ -1338,9 +1342,10 @@ function render() {
     const gest = puedeGestionar();
     const priorSel = `<select title="Cambiar prioridad" onchange="cambiarPrior('${d.id}', this.value)">${Object.keys(orden).map(k => `<option${k === d.prior ? ' selected' : ''}>${k}</option>`).join('')}</select>`;
     const soloA = d.soloAsistente === true;
+    const ocu = contenidoOculto(d);
     const tagSolo = soloA ? `<span class="ref" style="color:#15803d;font-weight:700">🟢 Solo Asistentes y Administrativos pueden tomarlo</span>` : '';
     const btnAv = (d.estado === 'Pendiente' && !puedeTomar(d)) ? `<button class="btn-main" disabled title="No disponible para Operarios" style="opacity:.55;cursor:not-allowed">${ICO.lock} No para Operarios</button>` : null;
-    return (i === primeraComp ? sepHtml : '') + `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''} ${soloA ? 'solo-asist' : ''}"><span class="badge ${clase}">${esc(d.prior)}</span><div class="txt"><b>${esc(d.texto)}</b>${refHtml}${fileHtml}${metaHtml}${tagSolo}${infoToma(d)}${obsHtml}</div><span class="estado st-${estSlug(d.estado)}">${esc(d.estado)}</span><div class="actions">${btnAv || `<button class="btn-main${d.estado === 'Completada' ? ' ghost' : ''}" onclick="avanzar('${d.id}')">${d.estado === 'Completada' ? ICO.redo + ' Reabrir' : d.estado === 'Pendiente' ? ICO.take + ' Tomar relevo' : ICO.done + ' Completar'}</button>`}${gest ? `${priorSel}<button class="ib" title="Observación" aria-label="Observación" onclick="observar('${d.id}')">${ICO.chat}</button><button class="ib" title="Editar" aria-label="Editar" onclick="editar('${d.id}')">${ICO.edit}</button><button class="ib ib-del" title="Eliminar" aria-label="Eliminar" onclick="borrar('${d.id}')">${ICO.trash}</button>` : ''}</div></div>`;
+    return (i === primeraComp ? sepHtml : '') + `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''} ${soloA ? 'solo-asist' : ''}"><span class="badge ${clase}">${esc(d.prior)}</span><div class="txt">${ocu ? TXT_RESERVADO : `<b>${esc(d.texto)}</b>${refHtml}${fileHtml}`}${metaHtml}${tagSolo}${infoToma(d)}${ocu ? '' : obsHtml}</div><span class="estado st-${estSlug(d.estado)}">${esc(d.estado)}</span><div class="actions">${btnAv || `<button class="btn-main${d.estado === 'Completada' ? ' ghost' : ''}" onclick="avanzar('${d.id}')">${d.estado === 'Completada' ? ICO.redo + ' Reabrir' : d.estado === 'Pendiente' ? ICO.take + ' Tomar relevo' : ICO.done + ' Completar'}</button>`}${gest ? `${priorSel}<button class="ib" title="Observación" aria-label="Observación" onclick="observar('${d.id}')">${ICO.chat}</button><button class="ib" title="Editar" aria-label="Editar" onclick="editar('${d.id}')">${ICO.edit}</button><button class="ib ib-del" title="Eliminar" aria-label="Eliminar" onclick="borrar('${d.id}')">${ICO.trash}</button>` : ''}</div></div>`;
   }).join('');
   renderChecklist();
   renderDetalle();
@@ -1422,7 +1427,7 @@ function renderDetalle() {
   $('listaDetalle').innerHTML = lista.length ? lista.map(d => {
     const clase = (d.prior || '').replace('Í', 'I');
     const meta = (d.autor || d.creado) ? `<span class="ref" style="color:#64748b">👤 Agregado por <strong>${esc(d.autor || '—')}</strong>${tagTurno(d.turnoAutor)}${d.creado ? ' · ' + esc(fmtF(d.creado)) : ''}</span>` : '';
-    return `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''}"><span class="badge ${clase}">${esc(d.prior)}</span><div class="txt"><b>${esc(d.texto)}</b>${meta}${infoToma(d)}</div><span class="estado">${esc(d.estado)}</span><div class="actions">${d.estado === 'Pendiente' ? `<button onclick="avanzar('${d.id}')">🙋 Tomar relevo</button>` : ''}</div></div>`;
+    return `<div class="item p-${clase} ${d.estado === 'Completada' ? 'done' : ''}"><span class="badge ${clase}">${esc(d.prior)}</span><div class="txt">${contenidoOculto(d) ? TXT_RESERVADO : `<b>${esc(d.texto)}</b>`}${meta}${infoToma(d)}</div><span class="estado">${esc(d.estado)}</span><div class="actions">${d.estado === 'Pendiente' && puedeTomar(d) ? `<button onclick="avanzar('${d.id}')">🙋 Tomar relevo</button>` : ''}</div></div>`;
   }).join('') : '<p style="color:#94a3b8;padding:20px;margin:0;text-align:center">No hay relevos en esta categoría.</p>';
 }
 window.verDetalleChip = k => { detFiltro = k; renderDetalle(); };
@@ -1907,7 +1912,7 @@ function textoPendiente() {
   if (!pend.length) return 'no queda nada pendiente';
   const corto = t => { t = String(t || '').trim(); return t.length > 140 ? t.slice(0, 137) + '…' : t; };
   const p = pend[0];
-  const top = '<span class="pend">“' + esc(corto(p.texto)) + '” (' + esc(p.prior) + ')</span>';
+  const top = '<span class="pend">“' + (contenidoOculto(p) ? 'actividad reservada' : esc(corto(p.texto))) + '” (' + esc(p.prior) + ')</span>';
   return pend.length === 1
     ? 'solo queda pendiente ' + top
     : 'solo quedan pendientes <span class="pend">' + pend.length + ' actividades</span>, la más urgente: ' + top;
